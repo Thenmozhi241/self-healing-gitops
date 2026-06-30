@@ -1,0 +1,102 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: self-healing-app
+  namespace: production
+  labels:
+    app: self-healing-app
+    version: v1.0.0
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: self-healing-app
+  template:
+    metadata:
+      labels:
+        app: self-healing-app
+        version: v1.0.0
+    spec:
+      containers:
+      - name: app
+        image: selfhealingregistry.local/apps/payment-api:v1.0.0 # version: v2.0.0 for the buggy deployment
+        imagePullPolicy: IfNotPresent
+        ports:
+        - name: http
+          containerPort: 5000
+        resources:
+          limits:
+            cpu: "500m"
+            memory: "512Mi"
+          requests:
+            cpu: "100m"
+            memory: "128Mi"
+        readinessProbe:
+          httpGet:
+            path: /healthz
+            port: 5000
+          initialDelaySeconds: 5
+          periodSeconds: 5
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: 5000
+          initialDelaySeconds: 15
+          periodSeconds: 10
+        env:
+        - name: APP_ENV
+          value: "production"
+        - name: RELEASE_VERSION
+          value: "v1.0.0"
+---
+# We also define the v2 Deployment manifest to show what is checked in when upgrading.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: self-healing-app-v2
+  namespace: production
+  labels:
+    app: self-healing-app
+    version: v2.0.0
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: self-healing-app
+  template:
+    metadata:
+      labels:
+        app: self-healing-app
+        version: v2.0.0
+    spec:
+      containers:
+      - name: app
+        image: selfhealingregistry.local/apps/payment-api:v2.0.0 # contains the HTTP 500 error bug
+        imagePullPolicy: IfNotPresent
+        ports:
+        - name: http
+          containerPort: 5000
+        resources:
+          limits:
+            cpu: "500m"
+            memory: "512Mi"
+          requests:
+            cpu: "100m"
+            memory: "128Mi"
+        readinessProbe:
+          httpGet:
+            path: /healthz
+            port: 5000
+          initialDelaySeconds: 5
+          periodSeconds: 5
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: 5000
+          initialDelaySeconds: 15
+          periodSeconds: 10
+        env:
+        - name: APP_ENV
+          value: "production"
+        - name: RELEASE_VERSION
+          value: "v2.0.0"

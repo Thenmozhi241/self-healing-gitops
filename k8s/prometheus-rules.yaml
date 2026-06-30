@@ -1,0 +1,24 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: self-healing-alerts
+  namespace: production
+  labels:
+    role: alert-rules
+    prometheus: k8s
+spec:
+  groups:
+  - name: self-healing.rules
+    rules:
+    - alert: HighHttpErrorRate
+      expr: |
+        sum(rate(http_requests_total{status=~"5.."}[1m])) 
+        / 
+        sum(rate(http_requests_total[1m])) * 100 > 5
+      for: 30s
+      labels:
+        severity: critical
+        tier: api
+      annotations:
+        summary: "HTTP error rate is too high on {{ $labels.instance }}"
+        description: "The HTTP error rate has exceeded 5% for the last 30s (current value: {{ $value | printf \"%.2f\" }}%)."

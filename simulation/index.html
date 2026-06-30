@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AIOps Autonomous Self-Healing Environment</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+  <!-- Chart.js for real-time charting -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="glow-container">
+    <div class="glow-orb orb-1"></div>
+    <div class="glow-orb orb-2"></div>
+  </div>
+
+  <div class="dashboard-wrapper">
+    <header class="main-header">
+      <div class="logo-area">
+        <div class="logo-icon">
+          <i class="fa-solid fa-wand-magic-sparkles"></i>
+        </div>
+        <div class="logo-text">
+          <h1>HEAL<span class="gradient-text">AIOps</span></h1>
+          <p>Autonomous Self-Healing Environment</p>
+        </div>
+      </div>
+      <div class="system-status-badge" id="system-status">
+        <span class="status-dot green"></span>
+        <span class="status-text">SYSTEM HEALTHY</span>
+      </div>
+    </header>
+
+    <main class="dashboard-grid">
+      <!-- LEFT PANEL: SYSTEM ARCHITECTURE VISUALIZATION -->
+      <section class="card arch-card">
+        <h2 class="card-title"><i class="fa-solid fa-network-wired"></i> Topology & Data Flow</h2>
+        <div class="topology-container">
+          <!-- Flow Node: Users -->
+          <div class="topo-node active" id="node-users">
+            <div class="node-icon"><i class="fa-solid fa-users"></i></div>
+            <div class="node-details">
+              <h3>User Traffic</h3>
+              <p id="traffic-rate">0 req/s</p>
+            </div>
+          </div>
+
+          <!-- Connection 1 -->
+          <div class="wire" id="wire-users-app">
+            <div class="pulse"></div>
+          </div>
+
+          <!-- Flow Node: Web Application -->
+          <div class="topo-node active" id="node-app">
+            <div class="node-badge" id="app-ver-badge">v1.0.0</div>
+            <div class="node-icon"><i class="fa-solid fa-cubes"></i></div>
+            <div class="node-details">
+              <h3>Payment API</h3>
+              <p id="app-pods-status">3/3 Pods Ready</p>
+            </div>
+            <div class="led-indicator green" id="app-led"></div>
+          </div>
+
+          <!-- Connection 2 -->
+          <div class="wire" id="wire-app-prom">
+            <div class="pulse"></div>
+          </div>
+
+          <!-- Flow Node: Prometheus -->
+          <div class="topo-node" id="node-prom">
+            <div class="node-icon"><i class="fa-solid fa-chart-line"></i></div>
+            <div class="node-details">
+              <h3>Prometheus</h3>
+              <p id="prom-metric-value">Errors: 0.0%</p>
+            </div>
+            <div class="led-indicator green" id="prom-led"></div>
+          </div>
+
+          <!-- Connection 3 -->
+          <div class="wire" id="wire-prom-ai">
+            <div class="pulse"></div>
+          </div>
+
+          <!-- Flow Node: AI Engine -->
+          <div class="topo-node" id="node-ai">
+            <div class="node-icon"><i class="fa-solid fa-brain"></i></div>
+            <div class="node-details">
+              <h3>AI Predictor</h3>
+              <p id="ai-prediction-label">Isolation Forest: 0%</p>
+            </div>
+            <div class="led-indicator green" id="ai-led"></div>
+          </div>
+
+          <!-- Connection 4 -->
+          <div class="wire" id="wire-ai-argo">
+            <div class="pulse-backwards"></div>
+          </div>
+
+          <!-- Flow Node: ArgoCD -->
+          <div class="topo-node" id="node-argo">
+            <div class="node-icon"><i class="fa-solid fa-arrows-spin"></i></div>
+            <div class="node-details">
+              <h3>ArgoCD GitOps</h3>
+              <p id="argo-sync-status">Synced</p>
+            </div>
+            <div class="led-indicator green" id="argo-led"></div>
+          </div>
+
+          <!-- Connection 5 -->
+          <div class="wire" id="wire-argo-app">
+            <div class="pulse-backwards"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT PANEL: CONTROL & SIMULATION INTERFACE -->
+      <section class="control-area">
+        <!-- Control Card -->
+        <div class="card control-card">
+          <h2 class="card-title"><i class="fa-solid fa-sliders"></i> Simulation Control Center</h2>
+          
+          <div class="control-grid">
+            <!-- Deployment Target -->
+            <div class="control-group">
+              <label class="control-label">Release Version</label>
+              <div class="btn-toggle-group">
+                <button class="btn active" id="btn-deploy-v1" onclick="deployVersion('v1.0.0')">
+                  <i class="fa-solid fa-circle-check"></i> v1.0.0 (Stable)
+                </button>
+                <button class="btn" id="btn-deploy-v2" onclick="deployVersion('v2.0.0')">
+                  <i class="fa-solid fa-triangle-exclamation"></i> v2.0.0 (Buggy)
+                </button>
+              </div>
+            </div>
+
+            <!-- Traffic Flow -->
+            <div class="control-group">
+              <label class="control-label">Traffic Load (Rate: <span id="traffic-val">20</span>/s)</label>
+              <div class="slider-container">
+                <i class="fa-solid fa-gauge-simple-low slider-icon"></i>
+                <input type="range" id="traffic-slider" min="0" max="100" value="20" class="styled-slider">
+                <i class="fa-solid fa-gauge-simple-high slider-icon"></i>
+              </div>
+            </div>
+
+            <!-- Bug Injection -->
+            <div class="control-group bug-group">
+              <label class="control-label">Bug Injector</label>
+              <div class="switch-container">
+                <span class="switch-label">Payment Database Lockup</span>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="bug-toggle" onchange="toggleBugInject()">
+                  <span class="slider-round"></span>
+                </label>
+              </div>
+            </div>
+
+            <!-- System Auto Action -->
+            <div class="control-group">
+              <label class="control-label">AIOps Controller Mode</label>
+              <div class="switch-container">
+                <span class="switch-label">Auto-Rollback Trigger</span>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="ai-active-toggle" checked>
+                  <span class="slider-round"></span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="control-footer">
+            <button class="btn btn-danger" onclick="triggerManualRollback()">
+              <i class="fa-solid fa-history"></i> Force Manual ArgoCD Rollback
+            </button>
+            <button class="btn btn-outline" onclick="resetSimulation()">
+              <i class="fa-solid fa-rotate-left"></i> Reset System State
+            </button>
+          </div>
+        </div>
+
+        <!-- Charts Card -->
+        <div class="card metrics-card">
+          <h2 class="card-title"><i class="fa-solid fa-chart-area"></i> Telemetry & Machine Learning Analytics</h2>
+          <div class="charts-container">
+            <div class="chart-box">
+              <canvas id="metricsChart"></canvas>
+            </div>
+            <div class="chart-box">
+              <canvas id="anomalyChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- BOTTOM ROW: SYSTEM REAL-TIME LOGS CONSOLE -->
+    <footer class="console-card card">
+      <div class="console-header">
+        <h2 class="card-title"><i class="fa-solid fa-terminal"></i> Distributed AIOps Event Stream</h2>
+        <div class="console-actions">
+          <span class="console-badge" id="pods-count">Pods Active: 3</span>
+          <button class="console-clear" onclick="clearConsole()"><i class="fa-solid fa-trash-can"></i> Clear logs</button>
+        </div>
+      </div>
+      <div class="console-logs" id="log-console">
+        <!-- Logs dynamically injected here -->
+      </div>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
